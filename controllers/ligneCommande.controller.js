@@ -1,0 +1,81 @@
+import LigneCommande from "../models/ligneCommande.model.js"
+import ligneCommandeValidation from "../validations/ligneCommande.validation.js"
+
+const createLigneCommande = async(req,res)=>{
+    try {
+        const {body} = req
+        if(!body){
+            return res.status(400).json({message: "no data in the request"})
+        }
+        const {error} = ligneCommandeValidation(body).ligneCommandeCreate
+        if(error){
+            return res.status(401).json(error.details[0].message)
+        }
+        const ligneCommande = new LigneCommande(body)
+        const newLigneCommande = await ligneCommande.save()
+        return res.status(201).json(newLigneCommande)        
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({message: "Server error", error: error})
+    }
+}
+
+const getAllLigneCommandes = async(req, res) => {
+    try {
+        const ligneCommandes = await LigneCommande.find()
+        return res.status(200).json(ligneCommandes)
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({message: "Server Error", error: error})
+    }
+}
+
+const getLigneCommandeById = async(req,res) => {
+    try {
+        const ligneCommande = await LigneCommande.findById(req.params.id)
+        if(!ligneCommande){
+            return res.status(404).json({message: "ligneCommande doesn't exist"})
+        }
+        return res.status(200).json(ligneCommande)
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({message: "Server error", error: error})
+    }
+}
+
+const updateLigneCommande = async(req,res) => {
+    try {
+        const {body} = req
+        if(!body){
+            return res.status(400).json({message: "No data in the request"})
+        }
+
+        const {error} = ligneCommandeValidation(body).ligneCommandeUpdate
+        if(error){
+            return res.status(401).json(error.details[0].message)
+        }
+        const updatedLigneCommande = await LigneCommande.findByIdAndUpdate(req.params.id, body, {new: true})
+        if(!updatedLigneCommande){
+            res.status(404).json({message: "ligneCommande doesn't exist"})
+        }
+        return res.status(200).json(updatedLigneCommande)
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({message: "Server error", error: error})
+    }
+}
+
+const deleteLigneCommande = async(req, res) => {
+    try {
+        const ligneCommande = await LigneCommande.findByIdAndDelete(req.params.id)
+        if(!ligneCommande){
+            return res.status(404).json({message: "ligneCommande doesn't exist"})
+        }
+        return res.status(200).json({message: "ligneCommande has been deleted"})
+    } catch (error) {
+        console.log(error)
+        res.status(500).json({message: "Server error", error: error})
+    }
+}
+
+export { createLigneCommande, getAllLigneCommandes, getLigneCommandeById, updateLigneCommande, deleteLigneCommande }
