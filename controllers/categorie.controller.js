@@ -23,6 +23,8 @@ const createCategorie = async(req,res)=>{
 const getAllCategories = async(req, res) => {
     try {
         const categories = await Categorie.find()
+            .populate('images')
+            .populate({ path: 'produits', populate: ['images', 'categories'] })
         return res.status(200).json(categories)
     } catch (error) {
         console.log(error)
@@ -33,6 +35,8 @@ const getAllCategories = async(req, res) => {
 const getCategorieById = async(req,res) => {
     try {
         const categorie = await Categorie.findById(req.params.id)
+            .populate('images')
+            .populate({ path: 'produits', populate: ['images', 'categories'] })
         if(!categorie){
             return res.status(404).json({message: "categorie doesn't exist"})
         }
@@ -58,7 +62,10 @@ const updateCategorie = async(req,res) => {
         if(!updatedCategorie){
             res.status(404).json({message: "categorie doesn't exist"})
         }
-        return res.status(200).json(updatedCategorie)
+        const populated = await Categorie.findById(updatedCategorie._id)
+            .populate('images')
+            .populate({ path: 'produits', populate: ['images', 'categories'] })
+        return res.status(200).json(populated)
     } catch (error) {
         console.log(error)
         res.status(500).json({message: "Server error", error: error})

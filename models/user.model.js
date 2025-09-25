@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema({
     password: { type: String, required: true },
     nom: { type: String, required: true },
     prenom: { type: String, required: true },
+    avatar: { type: String }, // chemin vers l'image d'avatar
     role: { type: String, enum: ['admin', 'employe', 'client'], default: 'client', required: true }
   }, {
     timestamps: true,
@@ -49,7 +50,11 @@ const EmployeSchema = new mongoose.Schema({
     ]
   },
   adressePro: { type: String },
-  telephonePro: { type: String }
+  telephonePro: { type: String },
+  images: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Image'
+      }]
 });
 
 // Discriminator Client (attributs spécifiques client)
@@ -57,7 +62,7 @@ const ClientSchema = new mongoose.Schema({
   adresse: { type: String, required: true },
   telephone: { type: String, required: true },
   commande: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Commande' }],
-  panier: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Produit' }]
+  panier: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Commande' }]
 });
 
 export const Employe = User.discriminator('employe', EmployeSchema);

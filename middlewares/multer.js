@@ -61,6 +61,29 @@ const avatarStorage = multer.diskStorage({
     }
 })
 
+// Storage flexible: route vers /uploadAvatar si avatar, sinon /uploads
+const flexibleStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        const queryAvatar = req?.query?.avatar === 'true' || req?.query?.avatar === '1'
+        const isAvatarField = file.fieldname === 'avatar'
+        const dest = (queryAvatar || isAvatarField) ? uploadAvatarDir : uploadDir
+        cb(null, dest)
+    },
+    filename: (req, file, cb) => {
+        const ext = path.extname(file.originalname).toLowerCase()
+        let baseName = path.basename(file.originalname, ext)
+        baseName = baseName
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/\s+/g, '-')
+            .replace(/[^a-z0-9-]/g, '')
+            .replace(/-+/g, '-')
+            .replace(/^-|-$|/g, '')
+        const finalName = baseName + '_' + Date.now() + ext
+        cb(null, finalName)
+    }
+})
+
 // Filtre de types MIME autorisés
 // Ajoutez d'autres types si nécessaire (ex: 'image/webp')
 const fileFilter = (req, file, cb) => {
@@ -88,6 +111,16 @@ export const uploadAvatar = multer({
     storage: avatarStorage,
     fileFilter: fileFilter,
     limits: { 
+        fileSize: 5 * 1024 * 1024,
+        files: 5
+    }
+})
+
+// Export: uploader flexible (accepte 'image' ou 'avatar', route dossier dynamiquement)
+export const uploadFlexible = multer({
+    storage: flexibleStorage,
+    fileFilter: fileFilter,
+    limits: {
         fileSize: 5 * 1024 * 1024,
         files: 5
     }

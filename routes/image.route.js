@@ -1,7 +1,7 @@
 
 import { Router } from "express";
 import { createImage, getAllImages, getImageById, deleteImage } from "../controllers/image.controller.js"
-import { upload, uploadAvatar } from "../middlewares/multer.js"
+import { uploadFlexible } from "../middlewares/multer.js"
 
 const router = Router()
 
@@ -9,16 +9,13 @@ const router = Router()
 // Front:
 //  - avatar coché  -> champ fichier 'avatar'
 //  - avatar décoché -> champ fichier 'image'
-router.post('/new', (req, res, next) => {
-  // On tente d'exécuter les deux middlewares en cascade selon la présence du champ
-  // Si le champ 'avatar' existe, on utilise uploadAvatar.single('avatar')
-  // Sinon on retombe sur upload.single('image')
-  uploadAvatar.single('avatar')(req, res, (err) => {
-    if (err) return next(err)
-    if (req.file && req.file.fieldname === 'avatar') return next()
-    // Pas d'avatar, on tente l'upload standard
-    upload.single('image')(req, res, next)
-  })
+// Accepte indifféremment 'image' ou 'avatar'; ?avatar=true force /uploadAvatar
+router.post('/new', uploadFlexible.any(), (req, res, next) => {
+  // Normaliser: placer un unique fichier dans req.file si utile
+  if (!req.file && Array.isArray(req.files) && req.files.length > 0) {
+    req.file = req.files[0]
+  }
+  next()
 }, createImage)
 router.get('/all', getAllImages)
 router.get('/:id', getImageById)

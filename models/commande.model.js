@@ -1,29 +1,33 @@
 import mongoose from 'mongoose';
 
 const commandeSchema = new mongoose.Schema({
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
     numero: {
       type: String,
       required: true
     },
     statut: {
       type: Boolean,
-      required: true
+      default: true
     },
     totalHT: {
       type: Number,
-      required: true
+      default: 0
     },
     tva: {
       type: Number,
-      required: true
+      default: 0
     },
     totalTTC: {
       type: Number,
-      required: true
+      default: 0
     },
     fraisLivraison: {
       type: Number,
-      required: true
+      default: 0
     },
     facturePDF: {
       type: String

@@ -21,7 +21,7 @@ export default function userValidation(body){
         'Chef Pâtissier',
         'Chef Chocolatier',
         'Second Pâtissier',
-        'Chef de Partie',
+            'Chef de Partie',
         'Commis',
         'Responsable Boutique'
       ).when('role', { is: 'employe', then: joi.required(), otherwise: joi.forbidden() }),
@@ -58,9 +58,18 @@ export default function userValidation(body){
       password: joi.string().required(),
     })
 
+    // Changement de mot de passe (utilisé par /user/:id/password)
+    const userPasswordChange = joi.object({
+      oldPassword: joi.string().required(),
+      newPassword: joi.string()
+        .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/)
+        .required()
+    })
+
     return {
         userCreate: userCreate.validate(body),
         userUpdate: userUpdate.validate(body),
         userLogin: userLogin.validate(body),
+        passwordChange: userPasswordChange.validate(body),
     }
 }

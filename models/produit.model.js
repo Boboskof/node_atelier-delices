@@ -17,6 +17,14 @@ const produitSchema = new mongoose.Schema({
       type: Number,
       required: true
     },
+    compositions: {
+      type: [String],
+      default: []
+    },
+    allergenes: {
+      type: [String],
+      default: []
+    },
     statut: {
       type: Boolean,
       default: true

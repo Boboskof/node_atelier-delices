@@ -7,7 +7,10 @@ import userRouter from "./routes/user.route.js"
 import produitRouter from "./routes/produit.route.js"
 import imagesRouter from "./routes/image.route.js"
 import categoriesRouter from "./routes/categorie.route.js"
-
+import ligneCommandeRouter from "./routes/ligneCommande.route.js"
+import commandeRouter from "./routes/commande.route.js"
+import paymentRouter from './routes/payment.route.js';
+import { webhookHandler } from "./controllers/payment.controller.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,6 +18,7 @@ const app = express()
 const port = process.env.PORT || 3000
 
 app.use(cors())
+app.post('/webhook', express.raw({type: 'application/json'}), webhookHandler); // route pour le webhook Stripe
 app.use(express.json())
 
 // Gestion des erreurs de JSON invalide
@@ -31,7 +35,10 @@ app.use("/uploadAvatar", express.static(path.join(__dirname, "uploadAvatar")));
 app.use("/user", userRouter)
 app.use("/produit", produitRouter)
 app.use("/image", imagesRouter)
+app.use("/ligneCommande", ligneCommandeRouter)
+app.use("/commande", commandeRouter)
 app.use("/categorie", categoriesRouter)
+app.use("/api/payment", paymentRouter);
 
 // Connexion à la base de données
 db()
